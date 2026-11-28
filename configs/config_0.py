@@ -87,4 +87,5 @@ glue = [
 ]
 
 beam_0 = Beam(longitudinal_boards, glue, buckling_dimensions )
+beam_1 = Beam(longitudinal_boards+diaphragms, glue, buckling_dimensions )
 

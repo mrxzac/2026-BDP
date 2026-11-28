@@ -1,9 +1,8 @@
 import compute
 import numpy as np
 from Beam import Beam
-from Matboard import Matboard
+from Matboard import Matboard,u
 from pint import UnitRegistry
-from config_0 import beam_0, u
 import matplotlib.pyplot as plt
 
 class Simulation:

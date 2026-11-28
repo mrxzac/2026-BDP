@@ -3,7 +3,7 @@ import numpy as np
 from Simulation import Simulation
 import matplotlib.pyplot as plt
 
-from configs.config_trapezoid_3 import beam_0
+from configs.config_trapezoid_4 import beam_0
 
 x = 0 * u.mm
 print(f"Section x = {x:~P}, centroid y = {beam_0.get_centroid(x):~P}")
@@ -15,7 +15,7 @@ print((start, end))
 loadcase1 = np.full(6, 400 / 6) * u.N  # Load Case 1
 loadcase2 = np.array([67.5, 67.5, 67.5, 67.5, 91, 91]) * u.N  # Load Case 2
 loadcase3 = np.array([77,77,70,70,107.03,107.03]) *u.N
-sim = Simulation(loadcase3, beam_0, density=round((end - start).m_as(u.mm)) + 1)
+sim = Simulation(loadcase1, beam_0, density=round((end - start).m_as(u.mm)) + 1)
 
 travel = sim.length - 2 * sim.side - sim.axle_positions.min()
 positions = np.linspace(0, travel.m_as(u.mm), round(travel.m_as(u.mm)) + 1) * u.mm
