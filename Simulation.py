@@ -118,15 +118,17 @@ class Simulation:
     def buckling_stresses(self):
         (
             middle_flange_width,
+            middle_flange_thickness,
             side_flange_width,
+            side_flange_thickness,
             web_top,
             _,
             diaphragm_positions
         ) = self.beam.buckling_dimensions.values()
         t = Matboard.t
         plate_factor = np.pi**2 * Matboard.E_m / (12 * (1 - Matboard.v_m**2))
-        middle_flange = 4 * plate_factor * (t / middle_flange_width)**2
-        side_flange = 0.425 * plate_factor * (t / side_flange_width)**2
+        middle_flange = 4 * plate_factor * (middle_flange_thickness / middle_flange_width)**2
+        side_flange = 0.425 * plate_factor * (side_flange_thickness / side_flange_width)**2
         compressed_web_depth = web_top - self.centroids
         web_compression = 6 * plate_factor * (t / compressed_web_depth)**2
 

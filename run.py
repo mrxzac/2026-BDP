@@ -3,7 +3,7 @@ import numpy as np
 from Simulation import Simulation
 import matplotlib.pyplot as plt
 
-from configs.config_trapezoid_4 import beam_0
+from configs.config_final import beam_0
 
 x = 0 * u.mm
 print(f"Section x = {x:~P}, centroid y = {beam_0.get_centroid(x):~P}")
@@ -15,7 +15,8 @@ print((start, end))
 loadcase1 = np.full(6, 400 / 6) * u.N  # Load Case 1
 loadcase2 = np.array([67.5, 67.5, 67.5, 67.5, 91, 91]) * u.N  # Load Case 2
 loadcase3 = np.array([77,77,70,70,107.03,107.03]) *u.N
-sim = Simulation(loadcase1, beam_0, density=round((end - start).m_as(u.mm)) + 1)
+loadcase = loadcase2
+sim = Simulation(loadcase, beam_0, density=round((end - start).m_as(u.mm)) + 1)
 
 travel = sim.length - 2 * sim.side - sim.axle_positions.min()
 positions = np.linspace(0, travel.m_as(u.mm), round(travel.m_as(u.mm)) + 1) * u.mm
@@ -114,8 +115,13 @@ beam_dimensions = {
     "First Moment at center": (np.max(sim.first_moments),np.min(sim.first_moments),np.mean(sim.first_moments)),
     "First Moment at glue": (np.max(sim.first_moments_glue),np.min(sim.first_moments_glue),np.mean(sim.first_moments_glue)),
 }
+print("\n\n\n\n\n")
+print(f"Analyzed Dimensions and Data of the Beam: Config_Final")
+print(f"\nLoadcase:")
+for i in range(0,len(loadcase),2):
+    print(f"{(loadcase[i]+loadcase[i+1]):>6~P}",end=" ")
 
-print(f"\n{'Beam Dimensions':<25} {'Max':>15} {'Min':>15} {'Average':>15}")
+print(f"\n\n{'Beam Dimensions':<25} {'Max':>15} {'Min':>15} {'Average':>15}")
 for name, (max_,min_,avg_) in beam_dimensions.items():
     print(f"{name:<25} {max_:15.3f~P} {min_:15.3f~P} {avg_:15.3f~P}")
 print("")
@@ -131,11 +137,17 @@ governing = min(critical, key=lambda mode: critical[mode][0])
 print(f"\nOverall FOS = {critical[governing][0]:.3f} ({governing})")
 print(f"Predicted failure load = {sim.loadcase.sum() * critical[governing][0]:.1f~P}")
 
-ax1.set_xlabel("Length m")
-ax1.set_ylabel(f"Torque Nm")
-ax1.legend(loc="upper right")
+fig.suptitle(f"Failure Analysis: Load = {sim.loadcase.sum().m_as("N")} N", fontsize=14)
 
-ax2.set_xlabel("Length m")
-ax2.set_ylabel(f"Shear N")
-ax2.legend(loc="upper right")
+ax1.plot(sim.x.m_as("m"),moment_envelope.m_as("N*m")*critical[governing][0],'r--',label='Predicted Failure')
+ax2.plot(sim.x.m_as("m"),shear_envelope.m_as("N")*critical[governing][0],'r--',label='Predicted Failure')
+ax1.set_title("Bending Moment Diagram")
+ax1.set_xlabel("Along the beam m")
+ax1.set_ylabel(f"Bending Moment Nm")
+ax1.legend(loc="upper right",fontsize="small")
+
+ax2.set_title("Shear Force Diagram")
+ax2.set_xlabel("Along the beam m")
+ax2.set_ylabel(f"Shear force N")
+ax2.legend(loc="upper right",fontsize="small")
 plt.show()

@@ -4,7 +4,7 @@ import numpy as np
 from Matboard import u
 
 
-from configs.config_trapezoid_4 import beam_0,beam_1
+from configs.config_final import beam_0,beam_1
 
 
 def plot_matboard(
