@@ -54,6 +54,7 @@ def vis(beam,alpha=0.15,padding=0,show=False):
     # ax.set_ylabel("Y (mm)")
     # ax.set_zlabel("Z (mm)")
     # plt.tight_layout()
+    fig.suptitle(f"3D Model of {Path(__main__.__file__).stem}")
     if show:plt.show()
     else:
         filen = Path(__main__.__file__).resolve()
@@ -75,6 +76,8 @@ def sec(beam,xs=[0],alpha=0.7,show=False):
             ax.add_patch(polygon)
         ax.autoscale()
         ax.set_aspect('equal')
+        
+        fig.suptitle(f"Cross Section of {Path(__main__.__file__).stem} at {x}")
         if show:plt.show()
         else:
             filen = Path(__main__.__file__).resolve()
