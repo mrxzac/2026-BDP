@@ -1,9 +1,12 @@
-from Beam import Beam
-from Matboard import Matboard, u
+from lib.Beam import Beam
+from lib.Matboard import Matboard, u
+import lib.Run as Run
+import lib.Vis as Vis
 
 t = Matboard.t.m_as(u.mm)
 length, deck, half_box, half_deck = 1260, 120, 40.0, 50.0
 web, inner = half_box - t / 2, half_box - t
+linkage = 30.0
 tab = 5.0
 
 longitudinal_boards = [
@@ -30,6 +33,17 @@ longitudinal_boards += [
     Matboard([(0, deck, z), (length, deck, z), (length, 0, z), (0, 0, z)], "z")
     for z in (-web, web)
 ]
+
+longitudinal_boards += [
+    Matboard([(1016 - linkage / 2, deck, z),(1016 + linkage /2, deck, z), (1016 + linkage /2, 0, z), (1016 - linkage / 2, 0, z)], "z")
+    for z in (web - t, web + t)   
+]
+
+longitudinal_boards += [
+    Matboard([(244 - linkage / 2, deck, z),(244 + linkage /2, deck, z), (244 + linkage /2, 0, z), (244 - linkage / 2, 0, z)], "z")
+    for z in (-web + t, -web -t)   
+]
+
 
 def top_clear_y(x):
     if 440 <= x <= 820:
@@ -58,7 +72,11 @@ buckling_dimensions = {
     "web_height": (deck - t) * u.mm,
     "diaphragm_positions": [x * u.mm for x in diaphragm_x],
 }
+
 glue = [(deck * u.mm, 2 * tab * u.mm)]
 
 beam_0 = Beam(longitudinal_boards, glue, buckling_dimensions)
 beam_1 = Beam(longitudinal_boards + diaphragms, glue, buckling_dimensions)
+
+Run.run(beam_0)
+Vis.vis(beam_1)

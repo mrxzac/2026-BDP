@@ -1,5 +1,7 @@
-from Beam import Beam
-from Matboard import Matboard, u
+from lib.Beam import Beam
+from lib.Matboard import Matboard, u
+import lib.Run as Run
+import lib.Vis as Vis
 
 t = Matboard.t.m_as(u.mm)
 length, deck, half_box, half_deck = 1260, 120, 40.0, 50.0
@@ -81,3 +83,6 @@ glue = [(deck * u.mm, 2 * tab * u.mm)]
 
 beam_0 = Beam(longitudinal_boards, glue, buckling_dimensions)
 beam_1 = Beam(longitudinal_boards + diaphragms, glue, buckling_dimensions)
+
+Run.run(beam_0)
+Vis.vis(beam_1)

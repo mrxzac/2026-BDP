@@ -1,6 +1,6 @@
 import numpy as np
 
-import compute
+import lib.compute as compute
 
 u = compute.u
 d = compute.d

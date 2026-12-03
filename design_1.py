@@ -1,5 +1,7 @@
-from Beam import Beam
-from Matboard import Matboard, u
+from lib.Beam import Beam
+from lib.Matboard import Matboard, u
+import lib.Run as Run
+import lib.Vis as Vis
 
 t = Matboard.t.m_as(u.mm)  # 1.27 mm
 length, deck, half_box, half_deck = 1260, 120, 40.0, 50.0
@@ -38,7 +40,9 @@ diaphragms = [
 
 buckling_dimensions = {
     "middle_flange_width": 2 * inner * u.mm,
+    "middle_flange_thickness": 1 * t * u.mm,
     "side_flange_width": (half_deck - half_box) * u.mm,
+    "side_flange_thickness": 1 * t * u.mm,
     "web_top": (deck - t) * u.mm,
     "web_height": (deck - 2 * t) * u.mm,
     "diaphragm_positions": [x * u.mm for x in diaphragm_x],
@@ -49,3 +53,6 @@ glue = [((deck - t) * u.mm, (2 * t + 2 * tab_top) * u.mm)]
 
 beam_0 = Beam(longitudinal_boards, glue, buckling_dimensions)
 beam_1 = Beam(longitudinal_boards + diaphragms, glue, buckling_dimensions)
+
+Run.run(beam_0)
+Vis.vis(beam_1)

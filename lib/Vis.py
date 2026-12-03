@@ -1,11 +1,8 @@
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
-from Matboard import u
 
-
-from configs.config_final import beam_0,beam_1
-
+from lib.Matboard import u
 
 def plot_matboard(
     board,ax,
@@ -30,7 +27,7 @@ def plot_matboard(
     return np.vstack([front, back])
 
 
-def plot_beam(beam,alpha=0.4,padding=5):
+def vis(beam,alpha=0.15,padding=5):
     fig = plt.figure()
     ax = fig.add_subplot(111, projection="3d")
     colors = {"x": "orange","y": "skyblue","z": "lightgreen"}
@@ -55,6 +52,3 @@ def plot_beam(beam,alpha=0.4,padding=5):
     # plt.tight_layout()
     plt.show()
     return ax
-
-
-plot_beam(beam_1, alpha=0.15)

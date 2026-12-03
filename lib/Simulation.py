@@ -1,9 +1,10 @@
-import compute
-import numpy as np
-from Beam import Beam
-from Matboard import Matboard,u
 from pint import UnitRegistry
 import matplotlib.pyplot as plt
+import numpy as np
+
+import lib.compute as compute
+from lib.Beam import Beam
+from lib.Matboard import Matboard,u
 
 class Simulation:
     axle_positions = np.array([-856, -680,-516, -340, -176, 0]) * u.mm

@@ -1,6 +1,6 @@
 import numpy as np
 
-import compute
+import lib.compute as compute
 
 class Beam:
     def __init__(self, matboards, glue, buckling_dimensions ):
