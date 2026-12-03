@@ -78,5 +78,6 @@ glue = [(deck * u.mm, 2 * tab * u.mm)]
 beam_0 = Beam(longitudinal_boards, glue, buckling_dimensions)
 beam_1 = Beam(longitudinal_boards + diaphragms, glue, buckling_dimensions)
 
+Vis.sec(beam_0,xs=[0,185,320,440])
 Run.run(beam_0)
 Vis.vis(beam_1)

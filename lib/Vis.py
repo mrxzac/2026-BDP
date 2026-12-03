@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 import __main__
+import matplotlib.patches as patches
 from pathlib import Path
 
 from lib.Matboard import u
@@ -60,3 +61,23 @@ def vis(beam,alpha=0.15,padding=0,show=False):
         output_dir.mkdir(parents=True, exist_ok=True)
         plt.savefig(output_dir / "visualize.png",dpi=300)
     return ax
+
+def sec(beam,xs=[0],alpha=0.7,show=False):
+    for x in xs:
+        sections = beam._sections_at(x)
+        fig, ax = plt.subplots(figsize=(4,5))
+        for section in sections:
+            polygon = patches.Polygon(section[0][:,2:0:-1], facecolor='skyblue',
+                                        edgecolor='blue',
+                                        linewidth=0.3,
+                                        alpha=alpha,
+                                    )
+            ax.add_patch(polygon)
+        ax.autoscale()
+        ax.set_aspect('equal')
+        if show:plt.show()
+        else:
+            filen = Path(__main__.__file__).resolve()
+            output_dir = filen.parent / "result" / filen.stem
+            output_dir.mkdir(parents=True, exist_ok=True)
+            plt.savefig(output_dir / f"cross_section_at_{x}.png",dpi=300)
