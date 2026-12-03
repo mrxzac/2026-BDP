@@ -1,10 +1,12 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import __main__
+from pathlib import Path
 
 from lib.Simulation import Simulation
 from lib.Matboard import Matboard, u
 
-def run(beam_0):
+def run(beam_0,show=False):
     x = 0 * u.mm
     print(f"Section x = {x:~P}, centroid y = {beam_0.get_centroid(x):~P}")
     print(f"I_y = {beam_0.get_2nd_moment(x):,.2f~P}")
@@ -23,7 +25,7 @@ def run(beam_0):
     max_v = np.zeros(len(sim.x)) * u.N
     max_m = np.zeros(len(sim.x)) * u.N * u.mm
 
-    fig,  (ax1, ax2) = plt.subplots(1,2)
+    fig,  (ax1, ax2) = plt.subplots(1,2,figsize=(14, 6), layout="constrained")
 
     sim.calculations_location_independent()
 
@@ -114,8 +116,10 @@ def run(beam_0):
         "I Moment of Inertia": (np.max(sim.I),np.min(sim.I),np.mean(sim.I)),
         "First Moment at center": (np.max(sim.first_moments),np.min(sim.first_moments),np.mean(sim.first_moments)),
         "First Moment at glue": (np.max(sim.first_moments_glue),np.min(sim.first_moments_glue),np.mean(sim.first_moments_glue)),
-    }
-    print("\n\n\n\n\n")
+    }\
+    
+    governing = min(critical, key=lambda mode: critical[mode][0])
+    
     print(f"Analyzed Dimensions and Data of the Beam: Config_Final")
     print(f"\nLoadcase:")
     for i in range(0,len(loadcase),2):
@@ -132,10 +136,33 @@ def run(beam_0):
     for mode, (fos, capacity, demand, section) in critical.items():
         print(f"{mode:<25} {capacity:15.3f} {demand:15.3f} {fos:8.3f} {section.m_as(u.mm):12.1f}")
 
-
-    governing = min(critical, key=lambda mode: critical[mode][0])
     print(f"\nOverall FOS = {critical[governing][0]:.3f} ({governing})")
     print(f"Predicted failure load = {sim.loadcase.sum() * critical[governing][0]:.1f~P}")
+
+    if not show:
+        filen = Path(__main__.__file__).resolve()
+        output_dir = filen.parent / "result" / filen.stem
+        output_dir.mkdir(parents=True, exist_ok=True)
+        with open(output_dir / "output.txt", "w", encoding="utf-8") as f:
+            print(f"Analyzed Dimensions and Data of the Beam: {Path(__main__.__file__).stem}", file=f)
+            print(f"\nLoadcase:", file=f)
+            for i in range(0,len(loadcase),2):
+                print(f"{(loadcase[i]+loadcase[i+1]):>6~P}",end=" ", file=f)
+
+            print(f"\n\n{'Beam Dimensions':<25} {'Max':>15} {'Min':>15} {'Average':>15}", file=f)
+            for name, (max_,min_,avg_) in beam_dimensions.items():
+                print(f"{name:<25} {max_:15.3f~P} {min_:15.3f~P} {avg_:15.3f~P}", file=f)
+            print("", file=f)
+
+            print(f"{'Maximum Shear':<20}: {max_v.max():>7,.2f~P}", file=f)
+            print(f"{'Maximum Moment':<20}: {max_m.max():>7,.2f~P}", file=f)
+            print(f"\n{'Failure mode':<25} {'Capacity (MPa)':>15} {'Applied (MPa)':>15} {'FOS':>8} {'Beam x (mm)':>12}", file=f)
+            for mode, (fos, capacity, demand, section) in critical.items():
+                print(f"{mode:<25} {capacity:15.3f} {demand:15.3f} {fos:8.3f} {section.m_as(u.mm):12.1f}", file=f)
+
+            print(f"\nOverall FOS = {critical[governing][0]:.3f} ({governing})", file=f)
+            print(f"Predicted failure load = {sim.loadcase.sum() * critical[governing][0]:.1f~P}", file=f)
+            
 
     fig.suptitle(f"Failure Analysis: Load = {sim.loadcase.sum().m_as("N")} N", fontsize=14)
 
@@ -150,4 +177,10 @@ def run(beam_0):
     ax2.set_xlabel("Along the beam m")
     ax2.set_ylabel(f"Shear force N")
     ax2.legend(loc="upper right",fontsize="small")
-    plt.show()
+    
+    if show:plt.show()
+    else:
+        filen = Path(__main__.__file__).resolve()
+        output_dir = filen.parent / "result" / filen.stem
+        output_dir.mkdir(parents=True, exist_ok=True)
+        plt.savefig(output_dir / "diagrams.png",dpi=300)

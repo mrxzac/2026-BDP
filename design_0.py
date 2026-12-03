@@ -70,5 +70,5 @@ glue = [(deck * u.mm, 2 * (tab + t) * u.mm)]
 beam_0 = Beam(longitudinal_boards, glue, buckling_dimensions)
 beam_1 = Beam(longitudinal_boards + diaphragms, glue, buckling_dimensions)
 
-Run.run(beam_0)
 Vis.vis(beam_1)
+Run.run(beam_0)

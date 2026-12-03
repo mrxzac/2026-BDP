@@ -1,0 +1,26 @@
+Analyzed Dimensions and Data of the Beam: design_2
+
+Loadcase:
+135.0 N 135.0 N 182.0 N 
+
+Beam Dimensions                       Max             Min         Average
+Centriodal Axis                 93.076 mm       93.076 mm       93.076 mm
+I Moment of Inertia        978039.000 mm⁴  978039.000 mm⁴  978039.000 mm⁴
+First Moment at center      11002.099 mm³   11002.099 mm³   11002.099 mm³
+First Moment at glue         7161.374 mm³    7161.374 mm³    7161.374 mm³
+
+Maximum Shear       : 303.73 N
+Maximum Moment      : 78,098.95 mm⋅N
+
+Failure mode               Capacity (MPa)   Applied (MPa)      FOS  Beam x (mm)
+Matboard shear                      4.000           1.345    2.974       1229.0
+Glue shear                          2.000           0.222    8.993       1229.0
+Web shear buckling                  4.683           1.345    3.481       1229.0
+Matboard tension                   30.000           7.432    4.036        656.0
+Matboard compression                6.000           2.353    2.550        656.0
+Middle flange buckling             33.164           2.353   14.095        656.0
+Side flange buckling               93.964           2.353   39.937        656.0
+Web compression buckling           45.748           2.353   19.444        656.0
+
+Overall FOS = 2.550 (Matboard compression)
+Predicted failure load = 1152.7 N
