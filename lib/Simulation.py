@@ -7,9 +7,17 @@ from lib.Beam import Beam
 from lib.Matboard import Matboard,u
 
 class Simulation:
+    """
+    This is the basic class for simulation, building from loadcases, train positions
+    and the beam.
+    """
     axle_positions = np.array([-856, -680,-516, -340, -176, 0]) * u.mm
     
     def __init__(self, loadcase, beam, density = 1250):
+        """
+        This initialize the simulation case, by defining the loadcases, the beam
+        the density of the simulation across the bridge.
+        """
         self.loadcase = loadcase
         self.beam = beam
         self.density = density
@@ -21,6 +29,11 @@ class Simulation:
         )
         
     def cal_loads(self, position):
+        """
+        This applies the loads to the line space of x from the position of the
+        train, where the position here is the location of the first axle of the
+        train.
+        """
         loads = np.zeros(len(self.x)) * u.N
         locations = self.axle_positions + position + self.side
         for x_, force in zip(locations, self.loadcase):
@@ -31,6 +44,9 @@ class Simulation:
         #print("loads are defined.")
         
     def reaction(self,position):
+        """
+        This calculates the reaction forces.
+        """
         self.cal_loads(position)
         x_L = self.x[0] + self.side
         self.reac_R = np.sum(
@@ -40,6 +56,9 @@ class Simulation:
         #print("Reaction forces are computed.")
         
     def SFD(self,position):
+        """
+        This calculates the shear force diagram.
+        """
         self.reaction(position)
         forces = -self.loads.copy()
         i_L = np.argmin(np.abs(self.x - (self.x[0] + self.side)))
@@ -51,6 +70,10 @@ class Simulation:
         return self.V
 
     def BMD(self,position):
+        """
+        This calculates the bending moment diagram using the integration
+        trapezoid rule.
+        """
         self.SFD(position)
         dx = np.diff(self.x)
         self.M = np.zeros(len(self.x)) * u.N * u.mm
@@ -59,6 +82,10 @@ class Simulation:
         return self.M
     
     def cal_I(self):
+        """
+        This calculates the second moment of area at every points along the
+        beam.
+        """
         self.I = np.zeros(len(self.x)) * u.mm**4
         for i in range(len(self.x)):
             self.I[i]=self.beam.get_2nd_moment(self.x[i])
@@ -66,6 +93,10 @@ class Simulation:
         return self.I
     
     def y_bounds(self):
+        """
+        This calculates the ytop and y bottom at every points along the
+        beam.
+        """
         self.y_top = np.zeros(len(self.x))* u.mm
         self.y_bot = np.zeros(len(self.x))* u.mm
         for i in range(len(self.x)):
@@ -76,6 +107,9 @@ class Simulation:
         return self.y_top,self.y_bot
     
     def cal_centroids(self):
+        """
+        This calculates the centroid at every points along the beam.
+        """
         self.centroids = np.zeros(len(self.x)) * u.mm
         for i in range(len(self.x)):
             self.centroids[i]=self.beam.get_centroid(self.x[i])
@@ -83,6 +117,9 @@ class Simulation:
         return self.centroids
     
     def cal_first_moments(self,y):
+        """
+        This calculates the centroid at every points along the beam.
+        """
         first_moments = np.zeros(len(self.x)) * u.mm**3
         for i,y_ in zip(range(len(self.x)),y):
             first_moments[i]=self.beam.get_1st_moment(self.x[i],y_)
@@ -90,6 +127,9 @@ class Simulation:
         return first_moments
         
     def cen_widths(self):
+        """
+        This calculates the centroid at every points along the beam.
+        """
         self.widths = np.zeros(len(self.x)) * u.mm
         for i,c in zip(range(len(self.x)),self.centroids):
             self.widths[i]=self.beam.get_width(self.x[i],c)
@@ -97,6 +137,10 @@ class Simulation:
         return self.widths
         
     def calculations_location_independent(self):
+        """
+        This calculates everything needed thats the properties of the beam 
+        itself.
+        """
         self.cal_I()
         self.cal_centroids()
         self.y_bounds()
@@ -107,16 +151,27 @@ class Simulation:
         self.first_moments = self.cal_first_moments(self.centroids)
         
     def calculations(self,position):
+        """
+        This calculates the varying part of the simulation.
+        bending moments and applied stresses
+        """
         self.BMD(position)
         self.applied_stresses(self.V, self.M)
 
     def applied_stresses(self, shear, moment):
+        """
+        This calculates the applied stress everywhere along the beam
+        using the numpy.
+        """
         self.shear_stress_center = shear*self.first_moments/(self.I*self.widths)
         self.shear_stress_glue = shear*self.first_moments_glue/(self.I*self.glue_width)
         self.flexural_stress_bot = moment*(self.centroids-self.y_bot)/self.I
         self.flexural_stress_top = moment*(self.y_top-self.centroids)/self.I
 
     def buckling_stresses(self):
+        """
+        This buckling stresses using the buckling dimensions.
+        """
         (
             middle_flange_width,
             middle_flange_thickness,
@@ -133,6 +188,11 @@ class Simulation:
         compressed_web_depth = web_top - self.centroids
         web_compression = 6 * plate_factor * (t / compressed_web_depth)**2
 
+        """
+        This part calculates the web shear buckling by finding the web height 
+        automatically and find calculates web shear buckling using the 
+        difference in two diaphragms.
+        """
         web_height = np.zeros(len(self.x)) * u.mm
         for i, x in enumerate(self.x):
             web_sections = [
@@ -159,6 +219,9 @@ class Simulation:
         
 
     def plot(self):
+        """
+        deprecated.
+        """
         x = self.x.to(u.mm).magnitude
 
         fig, axes = plt.subplots(2, 1, figsize=(12, 8), sharex=True)

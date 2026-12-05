@@ -8,27 +8,27 @@ web, inner = half_box - t / 2, half_box - t
 tab = 5.0
 
 longitudinal_boards = [
-    # Top flange layer 1 (topmost, 100 mm wide: y from deck + t to deck + 2t)
+    # Top flange layer 1 
     Matboard([(0, deck + 1.5 * t, -half_deck), (length, deck + 1.5 * t, -half_deck), (length, deck + 1.5 * t, half_deck), (0, deck + 1.5 * t, half_deck)], "y"),
-    # Top flange layer 2 (100 mm wide: y from deck to deck + t)
+    # Top flange layer 2 
     Matboard([(0, deck + 0.5 * t, -half_deck), (length, deck + 0.5 * t, -half_deck), (length, deck + 0.5 * t, half_deck), (0, deck + 0.5 * t, half_deck)], "y"),
-    # Top flange layer 3 - middle flange (between webs: y from deck - t to deck)
+    # Top flange layer 3 
     Matboard([(0, deck - 0.5 * t, -inner), (length, deck - 0.5 * t, -inner), (length, deck - 0.5 * t, inner), (0, deck - 0.5 * t, inner)], "y"),
 ]
 
-# Top flange layer 3 - 5 mm outer tabs (y from deck - t to deck)
+# Top flange layer 3 
 longitudinal_boards += [
     Matboard([(0, deck - 0.5 * t, z1), (length, deck - 0.5 * t, z1), (length, deck - 0.5 * t, z2), (0, deck - 0.5 * t, z2)], "y")
     for z1, z2 in [(-half_box - tab, -half_box), (half_box, half_box + tab)]
 ]
 
-# Two vertical webs (80 mm outer-to-outer width, y from 0 to deck)
+# Two webs 
 longitudinal_boards += [
     Matboard([(0, deck, z), (length, deck, z), (length, 0, z), (0, 0, z)], "z")
     for z in (-web, web)
 ]
 
-# 13 internal diaphragms (evenly spaced every 100 mm from x = 30 to 1230)
+# 13 internal diaphragms 
 diaphragm_x = [30, 130, 230, 330, 430, 530, 630, 730, 830, 930, 1030, 1130, 1230]
 diaphragms = [
     Matboard([(x, 0, -inner), (x, deck - t, -inner), (x, deck - t, inner), (x, 0, inner)], "x")

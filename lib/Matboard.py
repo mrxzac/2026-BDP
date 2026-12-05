@@ -5,7 +5,10 @@ import lib.compute as compute
 u = compute.u
 d = compute.d
 
-
+"""
+This class is the basic component of the script, beam functions, simulations
+are built on this class.
+"""
 class Matboard:
     s_t = 30 * u.MPa 
     """ tensile stress """
@@ -23,10 +26,25 @@ class Matboard:
     """ glue shear strength"""
 
     def __init__(self, vertices, dirc):
+        """
+        Initialize a Matboard object by specifying the coordinates
+        of each vertex of its central cross-section and its normal
+        direction
+        """
         self.dirc = dirc
         self.vertices = compute.points_in_mm(vertices)
 
     def _section(self, dirc, val):
+        """
+        This function returns the cross sections about the 'dirc' axis at value
+        of 'val'.
+        returns the coordinates of the vertices.
+        
+        The algorithm is finding the two vertices in a row thats crossing the 
+        value 'val' in the 'dirc' axis, and their coordination extends by the 
+        matboard thickness to form a rectangle.(when direction is perpendicular
+        to the matboard direction)
+        """
         axis = d[dirc]
         normal_axis = d[self.dirc]
         vertices = u.Quantity(self.vertices, u.mm)
@@ -66,6 +84,10 @@ class Matboard:
         ])
 
     def get_sec_below_mm(self, x, y, dirc='y'):
+        """
+        Used to find the section thats below a certian level to calculate
+        the first moment of area, same algorithm as above and polygon clipping.
+        """
         points = self.get_sec_mm("x", x)
         axis = d[dirc]
         level = u.Quantity(y,u.mm).magnitude
@@ -91,6 +113,9 @@ class Matboard:
         return np.asarray(result).reshape(-1, 3)
     
     def get_sec_mm(self, dirc, val):
+        """
+        get section at value
+        """
         return self._section(dirc, val).magnitude
 
     def get_sec(self, dirc, val):
@@ -100,6 +125,10 @@ class Matboard:
         return [list(point) for point in points]
 
     def get_sec_area(self, dirc, val):
+        """
+        Using the help functions in the compute.py, compute the polygon area 
+        of the cross section using shoelace algorithm.
+        """
         return compute.polygon_area(self.get_sec_mm(dirc, val))
 
     def get_sec_center(self, dirc, val):

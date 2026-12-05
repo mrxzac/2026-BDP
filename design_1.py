@@ -9,28 +9,28 @@ web, inner = half_box - t / 2, half_box - t
 tab_top = 5.0
 
 longitudinal_boards = [
-    # Top deck flange (100 mm wide, y from deck - t to deck)
+    # Top deck flange
     Matboard([(0, deck - t / 2, -half_deck), (length, deck - t / 2, -half_deck),
               (length, deck - t / 2, half_deck), (0, deck - t / 2, half_deck)], "y"),
     
-    # Top glue tabs (5 mm wide on each side, y from deck - 2t to deck - t)
+    # Top glue tabs
     Matboard([(0, deck - 1.5 * t, -half_box - tab_top), (length, deck - 1.5 * t, -half_box - tab_top),
               (length, deck - 1.5 * t, -half_box), (0, deck - 1.5 * t, -half_box)], "y"),
     Matboard([(0, deck - 1.5 * t, half_box), (length, deck - 1.5 * t, half_box),
               (length, deck - 1.5 * t, half_box + tab_top), (0, deck - 1.5 * t, half_box + tab_top)], "y"),
     
-    # Left and right webs (outer width 80 mm, y from 0 to deck - t)
+    # Left and right webs
     Matboard([(0, 0, -web), (length, 0, -web),
               (length, deck - t, -web), (0, deck - t, -web)], "z"),
     Matboard([(0, 0, web), (length, 0, web),
               (length, deck - t, web), (0, deck - t, web)], "z"),
     
-    # Bottom flange (between inner web faces, y from 0 to t)
+    # Bottom flange 
     Matboard([(0, t / 2, -inner), (length, t / 2, -inner),
               (length, t / 2, inner), (0, t / 2, inner)], "y"),
 ]
 
-# 13 equally spaced diaphragms (matching spacing in reference config)
+# 13 equally spaced diaphragms
 diaphragm_x = [30, 130, 230, 330, 430, 530, 630, 730, 830, 930, 1030, 1130, 1230]
 diaphragms = [
     Matboard([(x, t, -inner), (x, deck - t, -inner),
@@ -48,7 +48,7 @@ buckling_dimensions = {
     "diaphragm_positions": [x * u.mm for x in diaphragm_x],
 }
 
-# Glue shear plane at y = deck - t (width = 2 * web thickness + 2 * top tab width)
+# Glue shear plane 
 glue = [((deck - t) * u.mm, (2 * t + 2 * tab_top) * u.mm)]
 
 beam_0 = Beam(longitudinal_boards, glue, buckling_dimensions)

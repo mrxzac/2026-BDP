@@ -72,4 +72,4 @@ beam_1 = Beam(longitudinal_boards + diaphragms, glue, buckling_dimensions)
 
 # Vis.sec(beam_0)
 # Vis.vis(beam_1)
-Run.run(beam_0,show=True,load=1)
+Run.run(beam_0,load=1)

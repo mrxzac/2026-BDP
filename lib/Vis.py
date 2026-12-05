@@ -14,6 +14,9 @@ def plot_matboard(
     alpha=0.4,
     show_labels=False,
 ):
+    """
+    Visualize each matboard object
+    """
     vertices = board.vertices
     axis = {"x": 0, "y": 1, "z": 2}[board.dirc]
     offset = np.zeros(3)
@@ -31,6 +34,9 @@ def plot_matboard(
 
 
 def vis(beam,alpha=0.15,padding=0,show=False):
+    """
+    Visualize the whole beam in 3D
+    """
     fig = plt.figure(figsize=(12, 6))
     ax = fig.add_subplot(111, projection="3d")
     colors = {"x": "#64748B", "y": "#38A3A5", "z": "#E9C46A"}
@@ -64,6 +70,9 @@ def vis(beam,alpha=0.15,padding=0,show=False):
     return ax
 
 def sec(beam,xs=[0],alpha=0.7,show=False):
+    """
+    Draw the cross section at values in xs
+    """
     for x in xs:
         sections = beam._sections_at(x)
         fig, ax = plt.subplots(figsize=(4,5))

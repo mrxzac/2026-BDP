@@ -34,11 +34,13 @@ longitudinal_boards += [
     for z in (-web, web)
 ]
 
+#adding the linkages 
 longitudinal_boards += [
     Matboard([(1016 - linkage / 2, deck, z),(1016 + linkage /2, deck, z), (1016 + linkage /2, 0, z), (1016 - linkage / 2, 0, z)], "z")
     for z in (web - t, web + t)   
 ]
 
+#adding the linkages 
 longitudinal_boards += [
     Matboard([(244 - linkage / 2, deck, z),(244 + linkage /2, deck, z), (244 + linkage /2, 0, z), (244 - linkage / 2, 0, z)], "z")
     for z in (-web + t, -web -t)   

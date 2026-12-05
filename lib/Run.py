@@ -7,6 +7,10 @@ from lib.Simulation import Simulation
 from lib.Matboard import Matboard, u
 
 def run(beam_0,show=False,load = 3):
+    """
+    This function runs the simulation, taking beam as input
+    """
+    
     x = 0 * u.mm
     print(f"Section x = {x:~P}, centroid y = {beam_0.get_centroid(x):~P}")
     print(f"I_y = {beam_0.get_2nd_moment(x):,.2f~P}")
@@ -14,25 +18,33 @@ def run(beam_0,show=False,load = 3):
     start, end = beam_0.get_endpoints()
     print((start, end))
 
+
+    """
+    Load cases
+    """
     loadcases = [np.full(6, 400 / 6) * u.N,  # Load Case 1
                  np.array([67.5, 67.5, 67.5, 67.5, 91, 91]) * u.N,  # Load Case 2
                  np.array([77,77,70,70,107.03,107.03]) *u.N]
     loadcase = loadcases[load-1]
     sim = Simulation(loadcase, beam_0, density=round((end - start).m_as(u.mm)) + 1)
 
+    #train positions
     travel = sim.length - 2 * sim.side - sim.axle_positions.min()
     positions = np.linspace(0, travel.m_as(u.mm), round(travel.m_as(u.mm)) + 1) * u.mm
     max_v = np.zeros(len(sim.x)) * u.N
     max_m = np.zeros(len(sim.x)) * u.N * u.mm
 
+    #initialize plot
     fig,  (ax1, ax2) = plt.subplots(1,2,figsize=(14, 6), layout="constrained")
 
+    #calculates independent properties
     sim.calculations_location_independent()
 
     moment_envelope = np.zeros(len(sim.x)) * u.mm*u.N
     shear_envelope = np.zeros(len(sim.x)) * u.N
     count = 0
 
+    #running simulation across the beam
     for position in positions:
         count+=1
         print(f"Train is at x={position:<20,.2f~P}:",end="")
@@ -49,9 +61,11 @@ def run(beam_0,show=False,load = 3):
         moment_envelope = np.maximum(moment_envelope,sim.M)
         shear_envelope = np.maximum(shear_envelope,np.abs(sim.V))
         
+        #SFD BMD
         if count%100 == 0: ax1.plot(sim.x.m_as("m"),sim.M.m_as("N*m"),color='gray',label='_nolegend_',alpha=0.3)
         if count%100 == 0: ax2.plot(sim.x.m_as("m"),sim.V.m_as("N"),color='gray',label='_nolegend_',alpha=0.3)
 
+    #Envelope
     ax1.plot(sim.x.m_as("m"),moment_envelope.m_as("N*m"),'b--',label='Envelope')
     ax2.plot(sim.x.m_as("m"),shear_envelope.m_as("N"),'b--',label='Envelope')
     sim.applied_stresses(max_v, max_m)
@@ -60,6 +74,7 @@ def run(beam_0,show=False,load = 3):
     top, bottom = sim.flexural_stress_top, sim.flexural_stress_bot
     web_shear_demand = abs(sim.shear_stress_center)
 
+    #Checks thats related to bending moments
     checks_M = {
         "Matboard tension": (Matboard.s_t, np.maximum(bottom, -top), ),
         "Matboard compression": (Matboard.s_c, np.maximum(top, -bottom)),
@@ -67,12 +82,15 @@ def run(beam_0,show=False,load = 3):
         "Side flange buckling": (side, top),
         "Web compression buckling": (web_compression, top),
     }
+    
+    #Checks thats related to shear force
     checks_V = {
         "Matboard shear": (Matboard.s_s, web_shear_demand),
         "Glue shear": (Matboard.s_g, abs(sim.shear_stress_glue)),
         "Web shear buckling": (web_shear, web_shear_demand),
     }
 
+    #Plot the limits on BMD
     for mode, (capacity, demand) in checks_M.items():
         demand_mpa = np.abs(demand.m_as(u.MPa))
         capacity_mpa = np.abs(np.broadcast_to(capacity.m_as(u.MPa), demand_mpa.shape))
@@ -85,6 +103,7 @@ def run(beam_0,show=False,load = 3):
         M_fail = moment_envelope * fos
         ax1.plot(sim.x.m_as("m"),M_fail.m_as("N*m"),label=mode)
 
+    #plot the limits on SFD
     for mode, (capacity, demand) in checks_V.items():
         demand_mpa = np.abs(demand.m_as(u.MPa))
         capacity_mpa = np.abs(np.broadcast_to(capacity.m_as(u.MPa), demand_mpa.shape))
@@ -97,6 +116,7 @@ def run(beam_0,show=False,load = 3):
         V_fail = shear_envelope * fos
         ax2.plot(sim.x.m_as("m"),V_fail.m_as("N"),label=mode)
 
+    #print the summary table
     checks = checks_V | checks_M
     critical = {}
     for mode, (capacity, demand) in checks.items():
@@ -139,6 +159,7 @@ def run(beam_0,show=False,load = 3):
     print(f"\nOverall FOS = {critical[governing][0]:.3f} ({governing})")
     print(f"Predicted failure load = {sim.loadcase.sum() * critical[governing][0]:.1f~P}")
 
+    #Store into the file
     if not show:
         filen = Path(__main__.__file__).resolve()
         output_dir = filen.parent / "result" / filen.stem
@@ -178,6 +199,7 @@ def run(beam_0,show=False,load = 3):
     ax2.set_ylabel(f"Shear force N")
     ax2.legend(loc="upper right",fontsize="small")
     
+    #store into the file
     if show:plt.show()
     else:
         filen = Path(__main__.__file__).resolve()

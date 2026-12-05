@@ -3,12 +3,27 @@ import numpy as np
 import lib.compute as compute
 
 class Beam:
-    def __init__(self, matboards, glue, buckling_dimensions ):
+    """
+    This class defines a Beam object thats made from matboard objects
+    computing its physical properties.
+    """
+    def __init__(self, matboards, glue, buckling_dimensions ):  
+        """
+        Initializing using matboard dimensions, glue locations and buckling
+        dimensions for easier calculation in buckling stresses.
+        The buckling dimensions here are only critical buckling dimensions,
+        they cannot vary across the bridge. i.e. only weakest part 
+        (Because theres' no time to write the code for automatic calculations
+        of the buckling dimensions)
+        """
         self.matboards = matboards
         self.glue = glue
         self.buckling_dimensions = buckling_dimensions 
 
     def get_endpoints(self):
+        """
+        This finds the end points along the x axis.
+        """
         bounds = []
         for board in self.matboards:
             x = board.vertices[:, 0]
@@ -22,6 +37,9 @@ class Beam:
         return min(bounds), max(bounds)
     
     def get_y_bounds(self, x):
+        """
+        This finds the top y and bot y of at a certain cross section.
+        """
         bounds = []
         for board in self.matboards:
             points = board.get_sec_mm("x", x)
@@ -32,6 +50,10 @@ class Beam:
         return min(bounds) * compute.u.mm, max(bounds) * compute.u.mm
 
     def _sections_at(self, x):
+        """
+        This returns the sections at a x value, each section is represented
+        by a list of 3D points.
+        """
         sections = []
         for board in self.matboards:
             points = board.get_sec_mm("x", x)
@@ -45,10 +67,18 @@ class Beam:
         return sections
 
     def get_centroid(self, x, dirc = 'y'):
+        """
+        This finds the centriod of the beam at certain x value
+        """
         center = compute._centroid(self._sections_at(x))
         return center[compute.d[dirc]] * compute.u.mm
 
     def get_2nd_moment(self, x, dirc = 'y'):
+        """
+        This finds the second moment of area based on the centroid calculation
+        It used the helper function in compute.py to calculate the second moment
+        of area of the polygon
+        """
         sections = self._sections_at(x)
         _, y_bar, z_bar = compute._centroid(sections)
         iy = iz = 0.0
@@ -60,6 +90,10 @@ class Beam:
         return moment * compute.u.mm**4
     
     def get_width(self, x, y):
+        """
+        This calculates the effective width at y level at certain x value,
+        used to calculate the shear stress using VQ/Ib.
+        """
         level = compute.u.Quantity(y, compute.u.mm).magnitude
         intervals = []
         for board in self.matboards:
@@ -94,6 +128,9 @@ class Beam:
         return width * compute.u.mm
 
     def get_1st_moment(self, x, y, dirc='y'):
+        """
+        This finds the first moment at above y level, at certain x value.
+        """
         sections = self._sections_at(x)
         axis = compute.d[dirc]
         centroid = compute._centroid(sections)[axis]
