@@ -6,7 +6,7 @@ from pathlib import Path
 from lib.Simulation import Simulation
 from lib.Matboard import Matboard, u
 
-def run(beam_0,show=False):
+def run(beam_0,show=False,load = 3):
     x = 0 * u.mm
     print(f"Section x = {x:~P}, centroid y = {beam_0.get_centroid(x):~P}")
     print(f"I_y = {beam_0.get_2nd_moment(x):,.2f~P}")
@@ -14,10 +14,10 @@ def run(beam_0,show=False):
     start, end = beam_0.get_endpoints()
     print((start, end))
 
-    loadcase1 = np.full(6, 400 / 6) * u.N  # Load Case 1
-    loadcase2 = np.array([67.5, 67.5, 67.5, 67.5, 91, 91]) * u.N  # Load Case 2
-    loadcase3 = np.array([77,77,70,70,107.03,107.03]) *u.N
-    loadcase = loadcase2
+    loadcases = [np.full(6, 400 / 6) * u.N,  # Load Case 1
+                 np.array([67.5, 67.5, 67.5, 67.5, 91, 91]) * u.N,  # Load Case 2
+                 np.array([77,77,70,70,107.03,107.03]) *u.N]
+    loadcase = loadcases[load-1]
     sim = Simulation(loadcase, beam_0, density=round((end - start).m_as(u.mm)) + 1)
 
     travel = sim.length - 2 * sim.side - sim.axle_positions.min()

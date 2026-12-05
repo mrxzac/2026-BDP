@@ -61,7 +61,7 @@ buckling_dimensions = {
     "side_flange_width": (half_deck - half_box) * u.mm,
     "side_flange_thickness": 1 * t * u.mm,
     "web_top": deck * u.mm,
-    "web_height": (deck - t) * u.mm,
+    "web_height": (deck) * u.mm,
     "diaphragm_positions": [x * u.mm for x in diaphragm_x],
 }
 
@@ -70,6 +70,6 @@ glue = [(deck * u.mm, 2 * (tab + t) * u.mm)]
 beam_0 = Beam(longitudinal_boards, glue, buckling_dimensions)
 beam_1 = Beam(longitudinal_boards + diaphragms, glue, buckling_dimensions)
 
-Vis.sec(beam_0)
-Vis.vis(beam_1)
-Run.run(beam_0)
+# Vis.sec(beam_0)
+# Vis.vis(beam_1)
+Run.run(beam_0,show=True,load=1)
